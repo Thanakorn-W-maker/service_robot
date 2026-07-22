@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"cn.inbot.basiclib","h":"","u":""},{"l":"cn.inbot.basiclib.constant","h":"","u":""},{"l":"cn.inbot.basiclib.domain","h":"","u":""},{"l":"cn.inbot.basiclib.event","h":"","u":""},{"l":"cn.inbot.basiclib.option","h":"","u":""},{"l":"cn.inbot.basiclib.util","h":"","u":""},{"l":"所有程序包","h":"","u":"allpackages-index.html"}]

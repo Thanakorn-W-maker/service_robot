@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sw_vers)",
+      "Bash(brew --version)",
+      "Bash(flutter --version)",
+      "Bash(java -version)",
+      "Bash(adb version *)"
+    ]
+  }
+}

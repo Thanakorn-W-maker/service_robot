@@ -1,0 +1,6 @@
+cn.inbot.basiclib
+cn.inbot.basiclib.constant
+cn.inbot.basiclib.domain
+cn.inbot.basiclib.event
+cn.inbot.basiclib.option
+cn.inbot.basiclib.util

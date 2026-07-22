@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingBottom="5dp">
+
+
+
+
+    <!--右边边消息-->
+    <RelativeLayout
+        android:id="@+id/chat_right_layout"
+        android:layout_width="680dp"
+        android:layout_height="wrap_content"
+        android:layout_alignParentRight="true"
+        >
+
+        <ImageView
+            android:id="@+id/me_icon_image_view"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_marginTop="15dp"
+            android:layout_marginRight="15dp"
+            android:layout_alignParentRight="true"
+            android:background="@drawable/user_icon"/>
+
+        <TextView
+            android:id="@+id/me_chat_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_toLeftOf="@id/me_icon_image_view"
+            android:layout_marginRight="10dp"
+            android:layout_marginLeft="100dp"
+            android:layout_marginTop="20dp"
+            android:layout_alignTop="@id/me_icon_image_view"
+            android:textColor="@color/white_color"
+            android:paddingLeft="15dp"
+            android:paddingRight="15dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:background="@drawable/chat_right_bg"
+            android:gravity="center_vertical"
+            android:text="ddddsadasdasdsadddddsadadasdddddddddddd"/>
+
+    </RelativeLayout>
+
+
+
+    <!--左边边消息-->
+    <RelativeLayout
+        android:id="@+id/chat_left_layout"
+        android:layout_width="680dp"
+        android:layout_height="wrap_content"
+        android:layout_alignParentLeft="true"
+        >
+
+        <ImageView
+            android:id="@+id/padbot_icon_image_view"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_marginTop="15dp"
+            android:layout_marginLeft="15dp"
+            android:layout_alignParentLeft="true"
+            android:background="@drawable/padbot_icon"/>
+
+        <TextView
+            android:id="@+id/padbot_chat_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_toRightOf="@id/padbot_icon_image_view"
+            android:layout_marginRight="100dp"
+            android:layout_marginLeft="10dp"
+            android:layout_marginTop="20dp"
+            android:layout_alignTop="@id/padbot_icon_image_view"
+            android:textColor="@color/text_gray_color"
+            android:paddingLeft="15dp"
+            android:paddingRight="15dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:background="@drawable/chat_left_bg"
+            android:gravity="center_vertical"
+            android:text="ddddsadasdasdsadddddsadadasdddddddddddd"/>
+
+    </RelativeLayout>
+</RelativeLayout>

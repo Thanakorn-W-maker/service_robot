@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">SpeechDemo</string>
+
+    <string name="navigation_title">派宝对话语音示例</string>
+    <string name="begin">开始</string>
+    <string name="stop">停止</string>
+    <string name="listening">聆听中...</string>
+    <string name="requesting">请求中...</string>
+    <string name="continuous_dialogue">连续对话模式</string>
+    <string name="once_dialogue">指令模式</string>
+    <string name="wakeup_tip">请说\"小宝你好\" 和我聊天</string>
+    <string name="no_answer">小宝找不到答案</string>
+    <string name="common_hint">消息提示</string>
+    <string name="common_confirm">确定</string>
+    <string name="common_cancel">取消</string>
+    <string name="hello">哈喽</string>
+    <string name="network_error">网络异常</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">RobotNavigationDemo-Android</string>
+    <string name="navigation_hint">Before navigating to a target point, you need to create a new map, create target points on the map, and then execute the navigation operation</string>
+    <string name="target_name_hint">Please enter target point name</string>
+    <string name="stop_navigation">Stop Navigation</string>
+    <string name="navigate_to_target">Navigate to Target</string>
+    <string name="navigation_started">Started navigation to target: %s</string>
+    <string name="navigation_stopped">Navigation stopped</string>
+    <string name="error_empty_target">Please enter target point name</string>
+    <string name="error_no_indoor_map">No map available</string>
+    <string name="error_get_default_map">Failed to get default map information</string>
+    <string name="error_invalid_target_name">Please enter the correct target point name</string>
+    <string name="open_navigation_component">Open Navigation Component</string>
+</resources>

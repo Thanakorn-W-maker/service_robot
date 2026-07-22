@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#3F51B5</color>
+    <color name="colorPrimaryDark">#303F9F</color>
+    <color name="colorAccent">#FF4081</color>
+    <color name="red">#C92B2C</color>
+
+    <color name="white_color">#FFFFFF</color>
+    <color name="navigation_bar_bg_color">#FFFFFF</color>
+    <color name="navigation_bar_title_color">#575A60</color>
+    <color name="main_bg_color">#EFF2F7</color>
+
+
+    <!--<color name="blue_bg_color">#5F9DFF</color>-->
+    <color name="blue_bg_color">#6C92EC</color>
+
+
+    <color name="text_gray_color">#5B5F70</color>
+
+    <color name="popup_color_button">#F9F9F9</color>
+    <color name="popup_color_button_press">	#E5E5E5</color>
+
+</resources>

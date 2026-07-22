@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือ PadBot Robot SDK (ภาษาไทย)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0f1e; --bg2:#0f1428; --panel:#141a30; --panel2:#1a2140;
+    --ink:#e8ecf6; --muted:#9aa4c4; --line:#26304f;
+    --cyan:#66e0ff; --violet:#b388ff; --pink:#ff80d5; --green:#7cffb2;
+    --amber:#ffd166; --red:#ff6b8b;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(1200px 600px at 80% -10%, #23134a55, transparent),
+      radial-gradient(1000px 500px at -10% 10%, #0b3a5533, transparent),
+      var(--bg);
+    color:var(--ink);
+    font-family:'IBM Plex Sans Thai',system-ui,'Segoe UI',sans-serif;
+    font-size:16.5px; line-height:1.8;
+  }
+  .wrap{display:grid; grid-template-columns:290px minmax(0,1fr); gap:0; max-width:1280px; margin:0 auto;}
+  /* Sidebar TOC */
+  aside{
+    position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+    padding:28px 18px 40px; border-right:1px solid var(--line);
+    background:linear-gradient(180deg,#0d1428 0,transparent 200px);
+  }
+  aside .brand{display:flex; align-items:center; gap:10px; margin-bottom:6px}
+  aside .brand .logo{font-size:26px}
+  aside .brand b{font-size:16px; letter-spacing:.5px}
+  aside .sub{color:var(--muted); font-size:12.5px; margin:0 0 18px 36px}
+  .toc a{
+    display:block; color:var(--muted); text-decoration:none; padding:5px 10px;
+    border-radius:9px; font-size:14px; border-left:2px solid transparent; transition:.15s;
+  }
+  .toc a:hover{color:var(--ink); background:var(--panel)}
+  .toc a.h3{margin-left:14px; font-size:13px; opacity:.9}
+  .toc a.active{color:var(--cyan); border-left-color:var(--cyan); background:#0e2740}
+  /* Content */
+  main{padding:46px 54px 120px; min-width:0}
+  .hero{
+    border:1px solid var(--line); border-radius:var(--radius); padding:26px 30px; margin-bottom:34px;
+    background:linear-gradient(135deg,#151b34,#101528);
+    box-shadow:0 20px 60px -30px #000;
+  }
+  .hero h1{margin:.1em 0 .2em; font-size:30px; line-height:1.3;
+    background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));
+    -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .hero .meta{color:var(--muted); font-size:13.5px}
+  .hero .chips{margin-top:14px; display:flex; flex-wrap:wrap; gap:8px}
+  .chip{font-size:12.5px; padding:5px 12px; border-radius:999px; border:1px solid var(--line);
+    background:var(--panel); color:var(--ink)}
+  .chip.cyan{border-color:#1d5a72; color:var(--cyan)}
+  .chip.violet{border-color:#4a3a72; color:var(--violet)}
+  .chip.pink{border-color:#6b2a56; color:var(--pink)}
+  .chip.green{border-color:#1d6b45; color:var(--green)}
+
+  main h2{
+    font-size:23px; margin:52px 0 14px; padding-bottom:10px; border-bottom:1px solid var(--line);
+    scroll-margin-top:20px;
+  }
+  main h2::before{content:''; display:inline-block; width:10px; height:22px; vertical-align:-3px;
+    margin-right:12px; border-radius:3px; background:linear-gradient(var(--cyan),var(--violet))}
+  main h3{font-size:18px; margin:30px 0 10px; color:#cdd6f4; scroll-margin-top:20px}
+  main h3::before{content:'▸'; color:var(--violet); margin-right:8px}
+  p{margin:.6em 0}
+  a{color:var(--cyan)}
+  strong{color:#fff}
+  ul,ol{padding-left:22px}
+  li{margin:.28em 0}
+  li::marker{color:var(--violet)}
+  hr{border:none; border-top:1px dashed var(--line); margin:34px 0}
+
+  /* Tables */
+  table{border-collapse:collapse; width:100%; margin:18px 0; font-size:14.5px;
+    border:1px solid var(--line); border-radius:12px; overflow:hidden}
+  thead th{background:linear-gradient(#1c2444,#161d38); color:#fff; text-align:left;
+    padding:11px 14px; border-bottom:1px solid var(--line); font-weight:600}
+  tbody td{padding:10px 14px; border-bottom:1px solid #1e2743; vertical-align:top}
+  tbody tr:nth-child(even){background:#10162b}
+  tbody tr:hover{background:#152046}
+  tbody tr:last-child td{border-bottom:none}
+
+  /* Code */
+  code{font-family:'JetBrains Mono',monospace; font-size:13.5px;
+    background:#0c1226; border:1px solid #202a49; padding:2px 7px; border-radius:6px; color:#ffd9ec}
+  pre{background:#0a0f22; border:1px solid #202a49; border-radius:12px; padding:16px 18px;
+    overflow:auto; margin:16px 0; box-shadow:inset 0 0 40px -20px #000}
+  pre code{background:none; border:none; padding:0; color:#d5deff; font-size:13px; line-height:1.7}
+
+  /* Blockquote → callout */
+  blockquote{margin:16px 0; padding:14px 18px; border-radius:12px;
+    background:#12213a; border:1px solid #244a6b; border-left:4px solid var(--cyan); color:#d6e6ff}
+  blockquote p{margin:.3em 0}
+  /* warning callout if starts with ⚠️ handled by JS */
+  blockquote.warn{background:#2a1c12; border-color:#6b4a24; border-left-color:var(--amber); color:#ffe6c2}
+  blockquote.note{background:#1a1230; border-color:#4a3a72; border-left-color:var(--violet); color:#e6dcff}
+
+  .backtop{position:fixed; right:22px; bottom:22px; z-index:20;
+    background:linear-gradient(135deg,var(--cyan),var(--violet)); color:#08111f; font-weight:700;
+    border:none; border-radius:999px; padding:11px 16px; cursor:pointer; font-family:inherit;
+    box-shadow:0 10px 30px -8px #000; opacity:0; pointer-events:none; transition:.25s}
+  .backtop.show{opacity:1; pointer-events:auto}
+
+  @media (max-width:900px){
+    .wrap{grid-template-columns:1fr}
+    aside{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line)}
+    main{padding:28px 20px 90px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <div class="brand"><span class="logo">🤖</span><b>PadBot SDK</b></div>
+    <div class="sub">คู่มือฉบับภาษาไทย</div>
+    <nav class="toc" id="toc"></nav>
+  </aside>
+  <main>
+    <div class="hero">
+      <h1>คู่มือ PadBot Robot SDK</h1>
+      <div class="meta">ฉบับภาษาไทย อ่านง่าย · สรุปจาก SDK จริง (jar + demo + คู่มือ PDF) · แบรนด์ PadBot (Inbot) เวอร์ชัน 2.0</div>
+      <div class="chips">
+        <span class="chip cyan">🦿 RobotBasic — เคลื่อนไหว</span>
+        <span class="chip violet">🗺️ Navigation — นำทาง</span>
+        <span class="chip pink">🗣️ Speech — เสียง/AI</span>
+        <span class="chip green">😀 Face — จำใบหน้า</span>
+      </div>
+    </div>
+    <article id="content">
+<blockquote>
+<p>สรุปจากการศึกษา SDK จริงที่
+<code>/Users/todd/dev_projects/Robot/sdk</code> โดยอ่านทั้งคู่มือ PDF, โค้ด
+demo, และแกะ API จริงจากไฟล์ <code>.jar</code> ด้วย <code>javap</code>
+ผู้ผลิต: Guangzhou Inbot Intelligent Technology (แบรนด์
+<strong>PadBot</strong>) — คู่มือหลักเวอร์ชัน 2.0 (อัปเดต 4 มิ.ย. 2025)</p>
+</blockquote>
+<hr />
+<h2 id="ภาพรวม-sdk-นคออะไร">1. ภาพรวม — SDK นี้คืออะไร</h2>
+<p>PadBot SDK คือชุดเครื่องมือสำหรับเขียนแอป Android เพื่อ
+<strong>สั่งงานและรับข้อมูลจากหุ่นยนต์บริการ (service robot)</strong> ของ
+PadBot</p>
+<p>สถาปัตยกรรมสำคัญที่ต้องเข้าใจก่อน: - หุ่นยนต์แบ่งเป็น 2 ส่วน: <strong>Head Unit
+(สมองกลหลักที่คุมมอเตอร์/เซนเซอร์)</strong> กับ <strong>Chest Screen
+(จอแท็บเล็ตหน้าอกที่รันแอปของเรา)</strong> - แอปที่เราเขียน (รวมถึงแอป Flutter)
+จะรันบน <strong>จอหน้าอก</strong> แล้วคุยกับ head unit <strong>ผ่าน Wi-Fi
+วงเดียวกัน (same LAN)</strong> - ดังนั้น:
+<strong>เครื่องกับหุ่นยนต์ต้องอยู่เน็ตวงเดียวกันเสมอ</strong> ไม่งั้น SDK
+จะเชื่อมต่อไม่ได้</p>
+<blockquote>
+<p>💡 เครื่องที่คุณต่อสายอยู่ตอนนี้ (rk3576, Android 14) น่าจะเป็น
+<strong>จอหน้าอก</strong> นี่แหละ — เราจึงพัฒนาแอปลงเครื่องนี้ได้ตรงๆ</p>
+</blockquote>
+<p>ใน <code>sdk/</code> มี <strong>4 ส่วน</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>ส่วน</th>
+<th>ไฟล์/โฟลเดอร์</th>
+<th>ภาษา</th>
+<th>หน้าที่</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>คู่มือรวม (ใหม่)</strong></td>
+<td><code>PadBot Robot SDK Integration Guide 2.0.pdf</code></td>
+<td>Kotlin</td>
+<td>API รวมสมัยใหม่ <code>PadBotSDK</code> (เสียง + ใบหน้า + ควบคุมหุ่น) ดึงผ่าน
+Maven</td>
+</tr>
+<tr>
+<td><strong>RobotBasicSDK 3.3.0</strong></td>
+<td><code>RobotBasicSDK-3.3.0/</code></td>
+<td>Java (.jar)</td>
+<td>ควบคุมร่างกายหุ่นยนต์: ล้อ/หัว/แขน/ลิฟต์/ตู้ + อ่านเซนเซอร์/แบต</td>
+</tr>
+<tr>
+<td><strong>NavigationSDK 3.3.3</strong></td>
+<td><code>PadBotNavigationSDK-3.3.3/</code></td>
+<td>Java (.jar)</td>
+<td>นำทาง: แผนที่, ไปยังจุดหมาย, ลาดตระเวน, กลับแท่นชาร์จ</td>
+</tr>
+<tr>
+<td><strong>SpeechSDK 1.0.2</strong></td>
+<td><code>RobotSpeechSDK-1.0.2/</code></td>
+<td>Java (.jar)</td>
+<td>เสียง: พูด (TTS), ฟัง (ASR), คำปลุก (wake word), สนทนา AI (NLU)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="เราทำอะไรกบหนยนตไดบาง-สรปภาพรวมกอน">2. เราทำอะไรกับหุ่นยนต์ได้บ้าง
+(สรุปภาพรวมก่อน)</h2>
+<p>รวมความสามารถทั้งหมดจากทุก SDK:</p>
+<h3 id="การเคลอนไหวรางกาย-robotbasicsdk">🦿 การเคลื่อนไหวร่างกาย
+(RobotBasicSDK)</h3>
+<ul>
+<li><strong>เดินหน้า/ถอยหลัง/หมุน</strong>
+กำหนดความเร็วหรือระยะทาง/องศาได้แม่นยำ</li>
+<li><strong>ขยับหัว</strong> ขึ้น/ลง/ซ้าย/ขวา หมุนตามองศา</li>
+<li><strong>ขยับแขนซ้าย-ขวา</strong> ยกขึ้น/ลง ตั้งองศา</li>
+<li><strong>ยก/ลดเสาลิฟต์ (ปรับความสูงตัว)</strong></li>
+<li><strong>เปิด/ปิดตู้เก็บของ, หยิบของ, เปิดประตูช่อง</strong></li>
+<li><strong>ไฟ LED</strong> (ไฟหายใจ, ไฟกระพริบ, ตั้งสี RGB)</li>
+<li><strong>ล็อก/ปลดล็อกล้อ, รีบูต, ทำความสะอาด</strong></li>
+</ul>
+<h3 id="อานสถานะและเซนเซอร-robotbasicsdk">🔋 อ่านสถานะและเซนเซอร์
+(RobotBasicSDK)</h3>
+<ul>
+<li>แบตเตอรี่ (%, แรงดัน, กระแส, อุณหภูมิ, สถานะชาร์จ)</li>
+<li>เซนเซอร์วัดระยะรอบตัว (กันชน/กันตก)</li>
+<li><strong>สภาพอากาศจิ๋ว</strong>: PM2.5, CO, CO₂, ฟอร์มาลดีไฮด์, อุณหภูมิ,
+ความชื้น, แสง, เสียง</li>
+<li>อุณหภูมิร่างกาย (วัดไข้), มุมข้อต่อ, ระยะทางสะสม, เลขซีเรียล/รุ่น</li>
+<li><strong>สัญญาณสัมผัส</strong>: มีคนแตะหัว หรือแตะตัวหุ่น</li>
+</ul>
+<h3 id="นำทางอตโนมต-navigationsdk">🗺️ นำทางอัตโนมัติ (NavigationSDK)</h3>
+<ul>
+<li><strong>สร้าง/บันทึก/สลับ/ลบแผนที่</strong> ในอาคาร (SLAM)</li>
+<li><strong>สั่งไปยังจุดที่ตั้งชื่อไว้</strong> เช่น “ครัว”, “โต๊ะ 5”
+(แบบหลบสิ่งกีดขวางอัตโนมัติ)</li>
+<li><strong>โหมดลาดตระเวน (patrol/cruise)</strong> วนไปตามจุดหลายๆ
+จุดซ้ำ</li>
+<li><strong>กลับไปชาร์จเองอัตโนมัติ</strong> เมื่อแบตต่ำ</li>
+<li>รองรับ <strong>หลายชั้น + ลิฟต์ + ประตูอัตโนมัติ</strong></li>
+<li>รับตำแหน่งปัจจุบัน (x, y, องศา) แบบเรียลไทม์</li>
+</ul>
+<h3 id="เสยงและ-ai-สนทนา-speechsdk">🗣️ เสียงและ AI สนทนา (SpeechSDK)</h3>
+<ul>
+<li><strong>พูด (TTS)</strong> — ตั้งเสียงพากย์, ความเร็ว, ระดับเสียง;
+<strong>รองรับภาษาไทย</strong> (มีค่าคงที่
+<code>SYNTHESIS_LANGUAGE_TH</code>)</li>
+<li><strong>ฟังและถอดเสียงเป็นข้อความ (ASR)</strong> — จีน/อังกฤษ</li>
+<li><strong>คำปลุก (wake word)</strong> เช่น “เสี่ยวโอว” เพื่อเริ่มฟัง</li>
+<li><strong>สนทนา AI (NLU)</strong> — ส่งข้อความไปเซิร์ฟเวอร์แล้วได้คำตอบ
+พร้อมข้อมูลรวย (รูป, วิดีโอ, อารมณ์, สีหน้า)</li>
+</ul>
+<h3 id="จดจำใบหนา-คมอรวม-kotlin">😀 จดจำใบหน้า (คู่มือรวม Kotlin)</h3>
+<ul>
+<li>ดึงประวัติการจำใบหน้า, รายชื่อใบหน้าที่ลงทะเบียน, กลุ่มใบหน้า</li>
+<li>รับ event เมื่อ <strong>ตรวจพบใบหน้า</strong> (ชื่อคน, กลุ่ม, รูปภาพ) —
+จำได้หลายหน้าพร้อมกัน</li>
+</ul>
+<hr />
+<h2 id="รายละเอยดแตละ-sdk-สำหรบตอนลงมอเขยนจรง">3. รายละเอียดแต่ละ SDK
+(สำหรับตอนลงมือเขียนจริง)</h2>
+<h3 id="robotbasicsdk-3.3.0-ควบคมรางกาย">3.1 RobotBasicSDK 3.3.0 —
+ควบคุมร่างกาย</h3>
+<p><strong>คลาสหลัก (จุดเริ่มต้น):</strong>
+<code>cn.inbot.basiclib.RobotBasicClient</code></p>
+<p><strong>ตัวจัดการงาน (ทุกตัวเป็น singleton เรียกด้วย
+<code>.getInstance()</code>):</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Manager</th>
+<th>หน้าที่</th>
+<th>เมธอดตัวอย่าง</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RobotControlManager</code></td>
+<td>สั่งการเคลื่อนไหว</td>
+<td><code>move()</code>, <code>moveSpecifiedDistance()</code>,
+<code>controlHeadUp()</code>, <code>controlLeftArm()</code>,
+<code>controlLift()</code>, <code>openCabinet()</code></td>
+</tr>
+<tr>
+<td><code>RobotQueryManager</code></td>
+<td>ขอข้อมูล (async)</td>
+<td><code>queryBattery()</code>, <code>queryRanging()</code>,
+<code>querySerialNumber()</code>, <code>queryJointAngle()</code></td>
+</tr>
+<tr>
+<td><code>RobotConfigManager</code></td>
+<td>ตั้งค่า</td>
+<td><code>configureAvoidanceEnable()</code>,
+<code>configureAutoChargingWhenLowPowerEnable()</code></td>
+</tr>
+<tr>
+<td><code>RobotInfo</code></td>
+<td>อ่านข้อมูลรุ่น/แบตแบบ sync</td>
+<td><code>getModel()</code>, <code>getBatteryPercentage()</code>,
+<code>getSerialNumber()</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>เมธอดเคลื่อนที่ที่ใช้บ่อย:</strong></p>
+<pre class="java"><code>// เดินหน้าต่อเนื่อง: ความเร็วเชิงเส้น (mm/s), ความเร็วหมุน (deg/s)
+RobotControlManager.getInstance().move(300, 0);
+
+// เดินเป็นระยะที่กำหนด: 1000 mm ที่ความเร็ว 300 mm/s
+RobotControlManager.getInstance().moveSpecifiedDistance(1000, 300);
+
+// หมุนตามองศา: 90 องศา ที่ 30 deg/s
+RobotControlManager.getInstance().moveSpecifiedAngle(90, 30f);</code></pre>
+<blockquote>
+<p>⚠️ <strong>หน่วยจริง:</strong> ความเร็ว = มิลลิเมตร/วินาที (mm/s), ระยะ =
+มิลลิเมตร (mm), มุม = องศา (degrees) (หมายเหตุ: คู่มือรวม Kotlin ใช้หน่วย m/s และ
+radian ต่างจากตัว Java ตรงนี้ — ต้องดูให้ตรงว่าใช้ SDK ตัวไหน)</p>
+</blockquote>
+<blockquote>
+<p>⚠️ <strong>Heartbeat:</strong> ถ้าสั่งเดินต่อเนื่องด้วย <code>move()</code>
+ต้องส่งซ้ำทุกๆ ~1 วินาที ไม่งั้นหุ่นจะหยุดเองใน 3 วินาที (safety) — ใช้
+<code>Timer</code>/<code>Handler</code> วนส่ง</p>
+</blockquote>
+<p><strong>การรับข้อมูล = ใช้ EventBus</strong> (ไม่ใช่ return ค่าตรงๆ):</p>
+<pre class="java"><code>EventBusUtils.register(this);   // ตอน onCreate
+
+@Subscribe(threadMode = ThreadMode.MAIN)
+public void onEvent(ReceiveBatteryInfoEvent e) {
+    int percent = e.getPercentage();   // 0-100
+}
+
+@Subscribe(threadMode = ThreadMode.MAIN)
+public void onEvent(ReceiveTouchHeadEvent e) { /* มีคนแตะหัว! */ }</code></pre>
+<p><strong>Event ที่น่าสนใจ:</strong> <code>ReceiveBatteryInfoEvent</code>,
+<code>ReceiveRangingDataEvent</code> (กันชน),
+<code>ReceiveMicroclimateDataEvent</code> (คุณภาพอากาศ),
+<code>ReceiveTouchHeadEvent</code> / <code>ReceiveTouchBodyEvent</code>
+(สัมผัส), <code>ReceiveMotionFinishEvent</code> (เคลื่อนที่เสร็จ),
+<code>ReceiveBodyTemperatureEvent</code> (วัดไข้)</p>
+<hr />
+<h3 id="navigationsdk-3.3.3-นำทาง">3.2 NavigationSDK 3.3.3 — นำทาง</h3>
+<p><strong>คลาสหลัก:</strong>
+<code>cn.inbot.navigationlib.PadBotNavigationClient</code></p>
+<p><strong>ลำดับการเริ่มใช้:</strong></p>
+<pre class="java"><code>// 1. เชื่อมต่อ
+PadBotNavigationClient.getInstance().connect(getApplicationContext());
+
+// 2. รอ event เชื่อมต่อสำเร็จ แล้วค่อย init
+@Subscribe(threadMode = ThreadMode.MAIN)
+public void onEvent(OnNavigationClientConnectedEvent e) {
+    PadBotNavigationClient.getInstance().initNavigation();
+}
+
+// 3. init เสร็จ → เริ่มนำทางได้
+@Subscribe(threadMode = ThreadMode.MAIN)
+public void onEvent(OnNavigationInitedEvent e) {
+    if (e.isSuccess()) { /* พร้อมนำทาง */ }
+}</code></pre>
+<p><strong>เมธอดหลักตามความสามารถ:</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>ทำอะไร</th>
+<th>เมธอด</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ดูแผนที่ปัจจุบัน/รายการแผนที่</td>
+<td><code>getMapInfo()</code>, <code>getMapList()</code>,
+<code>switchMap(mapId)</code></td>
+</tr>
+<tr>
+<td><strong>ไปยังจุดหมาย (ตาม ID)</strong></td>
+<td><code>startNavigateByPointId(pointId)</code></td>
+</tr>
+<tr>
+<td>ไปยังพิกัด</td>
+<td><code>startNavigate(x, y, angle)</code></td>
+</tr>
+<tr>
+<td>หยุด/พัก/ไปต่อ</td>
+<td><code>stop()</code>, <code>pauseNavigateOrAutoCharge()</code>,
+<code>resumeNavigateOrAutoCharge()</code></td>
+</tr>
+<tr>
+<td><strong>ลาดตระเวนวนจุด</strong></td>
+<td><code>startCruise(pathId, points, count)</code>,
+<code>pauseCruise()</code>, <code>resumeCruise()</code></td>
+</tr>
+<tr>
+<td><strong>กลับไปชาร์จ</strong></td>
+<td><code>startAutoCharge()</code> หรือ
+<code>startAutoCharge(chargePointId)</code></td>
+</tr>
+<tr>
+<td>ระบุตำแหน่งใหม่</td>
+<td><code>autoRelocate()</code>,
+<code>fixedRelocate(x, y, angle)</code></td>
+</tr>
+<tr>
+<td>ตั้งความเร็วนำทาง</td>
+<td><code>setNavigationSpeed(speed)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Event สำคัญ:</strong> -
+<code>OnNavigateInfoChangedEvent</code> → เช็ก
+<code>getNavigateStatus()</code>: <code>NAVIGATING</code> /
+<code>FINISHED</code> (ถึงแล้ว) / <code>FAILED</code> -
+<code>OnReceiveRobotPositionEvent</code> → ตำแหน่งปัจจุบัน
+<code>getX()</code>, <code>getY()</code>, <code>getAngle()</code> -
+<code>OnRobotBlockedEvent</code> → เจอสิ่งกีดขวางจนไปต่อไม่ได้ -
+<code>OnCruiseInfoChangedEvent</code> → สถานะลาดตระเวน</p>
+<blockquote>
+<p>⚠️ <strong>ต้องมีแผนที่ก่อน:</strong> ก่อนสั่งนำทาง หุ่นต้องมีแผนที่โหลดไว้แล้ว
+(<code>getFirmwareMap()</code> ต้องไม่เป็น null)
+และจุดหมายต้องถูกสร้าง/ตั้งชื่อไว้ในแผนที่ก่อน ⚠️ ใช้ <strong>point ID</strong>
+ในการสั่งนำทาง ไม่ใช่ชื่อ (ชื่อไว้โชว์ UI เท่านั้น)</p>
+</blockquote>
+<hr />
+<h3 id="speechsdk-1.0.2-เสยงและสนทนา">3.3 SpeechSDK 1.0.2 —
+เสียงและสนทนา</h3>
+<p><strong>เริ่มที่ Application (ต้อง init ครั้งเดียวตอนแอปเปิด):</strong></p>
+<pre class="java"><code>// ใน Application.onCreate()
+PadBotSpeechService.initSpeechSDK(context, appId, appSecret, listener);</code></pre>
+<blockquote>
+<p>ต้องมี <code>appId</code> + <code>appSecret</code> และตั้งคลาส
+Application ใน AndroidManifest (<code>android:name</code>)</p>
+</blockquote>
+<p><strong>4 ตัวจัดการ (แต่ละตัวรับ listener):</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>ตัวจัดการ</th>
+<th>หน้าที่</th>
+<th>เมธอดหลัก</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PadBotSpeechSynthesizer</code></td>
+<td><strong>พูด (TTS)</strong></td>
+<td><code>synthesizeText(text)</code>,
+<code>synthesizeText(text, language)</code>,
+<code>stopSynthesize()</code>, <code>pauseSpeaking()</code></td>
+</tr>
+<tr>
+<td><code>PadBotSpeechRecognizer</code></td>
+<td><strong>ฟัง (ASR)</strong></td>
+<td><code>startRecognize()</code>, <code>stopRecognize()</code></td>
+</tr>
+<tr>
+<td><code>PadBotSpeechWakeuper</code></td>
+<td><strong>คำปลุก</strong></td>
+<td><code>startListening()</code>, <code>stopListening()</code></td>
+</tr>
+<tr>
+<td><code>PadbotSpeechUnderstander</code></td>
+<td><strong>สนทนา AI (NLU)</strong></td>
+<td><code>requestUnderstanderServer(text, params)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>ตัวอย่างให้หุ่นพูด (รองรับไทย):</strong></p>
+<pre class="java"><code>PadBotSpeechSynthesizer tts = PadBotSpeechSynthesizer.getSynthesizer(listener);
+Map&lt;String,String&gt; p = new HashMap&lt;&gt;();
+p.put(PadBotSpeechConstant.VOICE_NAME, PadBotSpeechConstant.VOICE_NAME_NANNAN);
+p.put(PadBotSpeechConstant.SPEECH_SPEED, &quot;60&quot;);
+p.put(PadBotSpeechConstant.SPEECH_VOLUME, &quot;60&quot;);
+tts.setSynthesizeParams(p);
+tts.synthesizeText(&quot;สวัสดีครับ ยินดีต้อนรับ&quot;, PadBotSpeechConstant.SYNTHESIS_LANGUAGE_TH);</code></pre>
+<p><strong>วงจรสนทนาต่อเนื่อง (พูด → ฟัง → เข้าใจ → ตอบ):</strong> 1. ผู้ใช้พูด →
+<code>onResult(text)</code> (จาก recognizer) 2. ส่งเข้า NLU →
+<code>requestUnderstanderServer(text, null)</code> 3. ได้คำตอบ →
+<code>onUnderstanderResult(json)</code> → แกะข้อความด้วย Gson 4.
+ให้หุ่นพูดคำตอบ → <code>synthesizeText(answer)</code> 5. พูดจบ →
+<code>onSynthesizeCompleted()</code> → เริ่มฟังใหม่</p>
+<p><strong>Listener หลัก:</strong> <code>IPadBotRecognizerListener</code>
+(onResult/onError/onVolumeChanged),
+<code>IPadBotSynthesizerListener</code> (onSynthesizeBegin/Completed),
+<code>IPadbotUnderstanderListener</code> (onUnderstanderResult)</p>
+<blockquote>
+<p>⚠️ <strong>รหัส error ที่ต้องรู้:</strong> <code>-300</code> = ไม่มีสิทธิ์
+(RECORD_AUDIO), <code>-400</code> = อ่านซีเรียลไม่ได้, <code>-500</code> =
+<strong>เครื่องไม่ใช่ PadBot</strong> — SpeechSDK ตัวนี้ผูกกับฮาร์ดแวร์ PadBot รุ่น
+R610/R320 เท่านั้น ต้องทดสอบบนเครื่องจริงว่าใช้ได้ไหม</p>
+</blockquote>
+<hr />
+<h3 id="คมอรวม-kotlin-padbotsdk-api-สมยใหม-จดจำใบหนา">3.4 คู่มือรวม (Kotlin
+<code>PadBotSDK</code>) — API สมัยใหม่ + จดจำใบหน้า</h3>
+<p>คู่มือ PDF หลักอธิบาย API รวมแบบ Kotlin ที่ดึงผ่าน Maven
+(<code>com.padbot.sdk:common</code>):</p>
+<pre class="gradle"><code>// settings/project repositories
+maven { allowInsecureProtocol = true; url &#39;http://repository.padbot.com/repository/padbot-snapshots/&#39; }
+// module build.gradle
+implementation &#39;com.padbot.sdk:common:0.1.3-SNAPSHOT&#39;</code></pre>
+<p>รวม 3 โมดูลในตัวเดียว: - <strong>Voice:</strong>
+<code>PadBotSDK.synthesizer(SynthesizerContent)</code>,
+<code>startRecognize()</code> / <code>stopRecognize()</code>, listener
+<code>OnSpeechEventListener</code> - <strong>Face:</strong>
+<code>fetchFaceRecognizeRecord()</code>,
+<code>fetchFaceRegistered()</code>, <code>fetchFaceGroup()</code>,
+listener <code>OnFaceEventListener.onFaceDetected(faceList)</code> → คืน
+ชื่อ/กลุ่ม/รูป Base64 - <strong>Robot Control:</strong>
+<code>move(speed, distance)</code>,
+<code>rotate(angularVel, angle)</code> <strong>(หน่วย m/s +
+radian)</strong>, <code>query*()</code> หลายตัว,
+<code>configureAvoidanceEnable()</code>, listener หลาย event (แบต,
+สัมผัสหัว/ตัว, ล้อ, มุมข้อต่อ)</p>
+<blockquote>
+<p>📌 <strong>มี 2 แนวทางที่ทำงานทับซ้อนกัน:</strong> ตัว <strong>JAR รุ่นเก่า
+(Basic/Nav/Speech)</strong> กับ <strong>Kotlin รุ่นรวมใหม่</strong> —
+แนะนำเลือกใช้แนวทางเดียวให้ชัด ตอนเริ่มควรลองบนเครื่องจริงว่าตัวไหน connect ได้
+แล้วยึดตัวนั้น</p>
+</blockquote>
+<hr />
+<h2 id="วธเอามาใชกบโปรเจกต-สำคญ-เราใช-flutter">4. วิธีเอามาใช้กับโปรเจกต์
+(สำคัญ! เราใช้ Flutter)</h2>
+<p><strong>ปัญหา:</strong> SDK ทั้งหมดเป็น <strong>Android native
+(Java/Kotlin)</strong> แต่แอปเราเป็น <strong>Flutter (Dart)</strong> —
+Dart เรียก <code>.jar</code> ตรงๆ ไม่ได้</p>
+<p><strong>ทางออก: ทำ “สะพาน” ด้วย Platform Channel (MethodChannel /
+EventChannel)</strong></p>
+<pre><code>┌─────────────┐   MethodChannel   ┌──────────────────┐   SDK    ┌──────────┐
+│  Flutter UI │ ────สั่งงาน────▶ │ โค้ด Kotlin/Java  │ ──────▶ │ หุ่นยนต์ │
+│   (Dart)    │ ◀───event/ผล──── │ (เรียก PadBot SDK)│ ◀────── │ Head Unit│
+└─────────────┘   EventChannel    └──────────────────┘  EventBus└──────────┘</code></pre>
+<p><strong>ขั้นตอนที่จะทำ (ในโปรเจกต์ <code>hello_robot</code>):</strong> 1.
+วางไฟล์ <code>.jar</code> ทั้ง 3 ไว้ที่ <code>android/app/libs/</code> 2. แก้
+<code>android/app/build.gradle</code>: เพิ่ม
+<code>implementation files('libs/...jar')</code> + EventBus + Gson 3.
+เขียนคลาส Kotlin (เช่น <code>RobotBridge.kt</code>) ที่: - เปิด
+<code>MethodChannel</code> รับคำสั่งจาก Flutter (เช่น <code>move</code>,
+<code>speak</code>, <code>navigateTo</code>) - เรียก SDK ให้ทำงาน - เปิด
+<code>EventChannel</code> ส่ง event กลับ (แบต, สัมผัส, ถึงจุดหมาย) ให้ Flutter
+4. ฝั่ง Dart เรียกผ่าน <code>MethodChannel('robot')</code> — เช่น ปุ่มบนแอป
+“Hello Robot” กดแล้วหุ่นพูด/ขยับจริง</p>
+<blockquote>
+<p>ผมทำสะพานนี้ให้ได้เลยถ้าคุณต้องการ — เริ่มจากท่าง่ายๆ เช่น <strong>“กดปุ่มบนแอป →
+หุ่นพูดภาษาไทย + โบกแขน”</strong></p>
+</blockquote>
+<hr />
+<h2 id="ไอเดยสงทเราสรางตอได-use-cases">5. ไอเดียสิ่งที่เราสร้างต่อได้ (Use
+cases)</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>ระดับ</th>
+<th>ไอเดีย</th>
+<th>ใช้ SDK</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ง่าย</td>
+<td>แตะหุ่นในแอป → หุ่นจริงพูดทักทาย + ไฟ LED + โบกแขน</td>
+<td>Speech + Basic</td>
+</tr>
+<tr>
+<td>ง่าย</td>
+<td>แสดงแบต/อุณหภูมิ/คุณภาพอากาศ บนหน้าจอสวยๆ (แบบแอป Hello Robot)</td>
+<td>Basic (query + event)</td>
+</tr>
+<tr>
+<td>กลาง</td>
+<td>ปุ่ม “พาไปครัว” บนแอป → หุ่นนำทางไปเอง</td>
+<td>Navigation</td>
+</tr>
+<tr>
+<td>กลาง</td>
+<td>โหมดต้อนรับ: จำหน้าคนที่เดินเข้ามา → ทักด้วยชื่อ</td>
+<td>Face + Speech</td>
+</tr>
+<tr>
+<td>กลาง</td>
+<td>ผู้ช่วยพูดคุย: ปลุกด้วยคำ → ฟัง → ตอบด้วย AI</td>
+<td>Speech (wake+ASR+NLU+TTS)</td>
+</tr>
+<tr>
+<td>สูง</td>
+<td>หุ่นลาดตระเวนสำรวจอากาศทุกจุด + รายงานเข้าแอป</td>
+<td>Navigation + Basic</td>
+</tr>
+<tr>
+<td>สูง</td>
+<td>เรียกหุ่นมาหา → ส่งของในตู้ → กลับไปชาร์จเอง</td>
+<td>Navigation + Basic (ตู้)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="ขอควรระวงรวม-อานกอนเรมจะประหยดเวลามาก">6. ข้อควรระวังรวม
+(อ่านก่อนเริ่มจะประหยัดเวลามาก)</h2>
+<ol type="1">
+<li><strong>เน็ตวงเดียวกัน</strong> — เครื่อง (จอหน้าอก) กับ head unit ต้องอยู่
+Wi-Fi/LAN เดียวกัน</li>
+<li><strong>ต้องรอ “connected” ก่อนสั่งงาน</strong> — ทุก SDK ต้องรอ event
+เชื่อมต่อสำเร็จก่อน เรียกก่อนหน้านั้นจะเงียบ/ล้มเหลว</li>
+<li><strong>ทุกอย่างเป็น async ผ่าน EventBus</strong> — คำสั่ง
+<code>query*</code> ไม่คืนค่าตรงๆ ต้องรอรับใน <code>@Subscribe</code></li>
+<li><strong>อย่าลืม unregister</strong> EventBus ตอน
+<code>onDestroy</code> กัน memory leak</li>
+<li><strong>Dependency บังคับ:</strong> EventBus <code>3.3.1</code> + Gson
+<code>2.9.0</code> (Basic/Nav ใช้แน่นอน)</li>
+<li><strong>สเปกโปรเจกต์:</strong> minSdk 26, JDK 11, compileSdk 35
+(สอดคล้องกับที่เราติดตั้ง JDK 17 + SDK 36 — ใช้ได้)</li>
+<li><strong>Heartbeat</strong> สำหรับเดินต่อเนื่อง (Basic) ต้องส่งซ้ำทุก ~1
+วิ</li>
+<li><strong>หน่วยไม่ตรงกัน</strong> ระหว่าง JAR (mm, องศา) กับ Kotlin รวม (m,
+radian) — ระวังสับสน</li>
+<li><strong>SpeechSDK ผูกฮาร์ดแวร์</strong> — ถ้าไม่ใช่ PadBot จริงจะได้ error
+<code>-500</code> ต้องทดสอบบนเครื่อง</li>
+<li><strong>ต้องมีแผนที่ก่อนนำทาง</strong> (Navigation)</li>
+<li><strong>สิทธิ์ (permissions)</strong> — SDK บางส่วนต้องขอ
+<code>RECORD_AUDIO</code> (เสียง) และเข้าถึง storage แบบ dynamic ตอน
+runtime</li>
+</ol>
+<hr />
+<h2 id="สรปสนสด">7. สรุปสั้นสุด</h2>
+<blockquote>
+<p>PadBot SDK ให้เรา <strong>สั่งหุ่นเคลื่อนไหว (Basic), พาไปไหนมาไหนเอง
+(Navigation), และพูดคุยโต้ตอบ+จำหน้า (Speech/Face)</strong> ทั้งหมดเป็น Android
+native ที่คุยกับ head unit ผ่าน Wi-Fi และรับข้อมูลกลับแบบ event</p>
+<p>เนื่องจากเราใช้ <strong>Flutter</strong> ก้าวถัดไปคือทำ <strong>สะพาน
+Platform Channel</strong> เพื่อให้แอปสวยๆ ของเราสั่งงานหุ่นจริงได้
+เริ่มจากลูกเล่นง่ายๆ อย่าง “กดแล้วหุ่นพูด + ขยับ” แล้วค่อยต่อยอดไปนำทาง/สนทนา AI</p>
+</blockquote>
+<p><strong>ก้าวถัดไปที่ผมแนะนำ:</strong> ให้ผมทดลอง connect SDK บนเครื่องจริง
+(เช็กว่าเป็น PadBot ไหม, เห็น head unit ไหม) แล้วทำสะพาน Flutter↔︎Robot ตัวแรก
+— บอกได้เลยครับว่าจะเริ่มลูกเล่นไหนก่อน 🤖</p>
+    </article>
+  </main>
+</div>
+<button class="backtop" id="backtop" onclick="scrollTo({top:0,behavior:'smooth'})">↑ ขึ้นบนสุด</button>
+<script>
+(function(){
+  var content = document.getElementById('content');
+  var toc = document.getElementById('toc');
+  var heads = content.querySelectorAll('h2, h3');
+  var items = [];
+  heads.forEach(function(h, i){
+    var id = 'sec-' + i;
+    h.id = id;
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent.replace(/^[▸\s]+/,'');
+    a.className = (h.tagName === 'H3') ? 'h3' : '';
+    toc.appendChild(a);
+    items.push({a:a, h:h});
+  });
+
+  // Convert emoji-led blockquotes into styled callouts
+  content.querySelectorAll('blockquote').forEach(function(bq){
+    var t = bq.textContent;
+    if (t.indexOf('⚠️') !== -1) bq.classList.add('warn');
+    else if (t.indexOf('📌') !== -1 || t.indexOf('💡') !== -1) bq.classList.add('note');
+  });
+
+  // Scrollspy
+  var backtop = document.getElementById('backtop');
+  function onScroll(){
+    var y = window.scrollY + 120;
+    var current = items[0];
+    items.forEach(function(it){ if(it.h.offsetTop <= y) current = it; });
+    items.forEach(function(it){ it.a.classList.toggle('active', it === current); });
+    backtop.classList.toggle('show', window.scrollY > 500);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+</body>
+</html>

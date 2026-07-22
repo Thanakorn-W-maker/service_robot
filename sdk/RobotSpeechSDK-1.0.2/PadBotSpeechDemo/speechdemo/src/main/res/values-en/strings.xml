@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">SpeechDemo</string>
+
+    <string name="navigation_title">PadBot SpeechDemo</string>
+    <string name="begin">begin</string>
+    <string name="stop">stop</string>
+    <string name="listening">listening...</string>
+    <string name="requesting">requesting...</string>
+    <string name="continuous_dialogue">Continuous dialogue</string>
+    <string name="once_dialogue">Wakeup every time</string>
+    <string name="wakeup_tip">please say \"Xiao Bao ni hao\" to chat with me</string>
+    <string name="no_answer">Xiao bao could not find the answer</string>
+    <string name="common_hint">Hint</string>
+    <string name="common_confirm">Confirm</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="hello">Hello</string>
+    <string name="network_error">Network error</string>
+</resources>

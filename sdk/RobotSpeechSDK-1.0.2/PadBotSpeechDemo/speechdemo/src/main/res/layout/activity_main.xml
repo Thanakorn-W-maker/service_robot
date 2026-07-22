@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/main_bg_color"
+    >
+
+    <RelativeLayout
+        android:id="@+id/navigation_bar_layout"
+        android:layout_width="match_parent"
+        android:layout_height="70dp"
+        android:background="@color/navigation_bar_bg_color">
+
+        <TextView
+            android:id="@+id/clean_TextView"
+            android:layout_width="wrap_content"
+            android:layout_height="25dp"
+            android:text="clean"
+            android:layout_alignParentLeft="true"
+            android:layout_marginLeft="15dp"
+            android:layout_centerVertical="true"
+            android:gravity="center"
+            android:textColor="@color/red"
+            android:textSize="15sp"
+            />
+        <TextView
+            android:id="@+id/record_title_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:text="@string/navigation_title"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/navigation_bar_title_color"/>
+
+        <RelativeLayout
+            android:id="@+id/language_layout"
+            android:layout_width="74dp"
+            android:layout_height="36dp"
+            android:layout_alignParentRight="true"
+            android:layout_marginRight="15dp"
+            android:layout_centerVertical="true"
+            android:background="@drawable/switch_button_blue_bg">
+
+            <TextView
+                android:id="@+id/cn_TextView"
+                android:layout_width="25dp"
+                android:layout_height="25dp"
+                android:text="中"
+                android:layout_alignParentLeft="true"
+                android:layout_marginLeft="7dp"
+                android:layout_centerVertical="true"
+                android:gravity="center"
+                android:background="@drawable/listening_main_bg"
+                android:textColor="@color/white_color"
+                />
+
+            <TextView
+                android:id="@+id/en_TextView"
+                android:layout_width="25dp"
+                android:layout_height="25dp"
+                android:text="En"
+                android:layout_alignParentRight="true"
+                android:layout_marginRight="7dp"
+                android:layout_centerVertical="true"
+                android:gravity="center"
+                />
+
+        </RelativeLayout>
+
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="0.1dp"
+            android:layout_alignParentBottom="true"
+            android:background="#F0F0F0"/>
+    </RelativeLayout>
+
+
+
+    <RelativeLayout
+        android:id="@+id/bottom_bar_layout"
+        android:layout_width="match_parent"
+        android:layout_height="130dp"
+        android:layout_alignParentBottom="true"
+        android:background="@color/navigation_bar_bg_color"
+        >
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="0.1dp"
+            android:layout_alignParentTop="true"
+            android:background="#F0F0F0"/>
+
+        <RelativeLayout
+            android:id="@+id/top_layout"
+            android:layout_width="400dp"
+            android:layout_height="60dp"
+            android:layout_marginTop="20dp"
+            android:layout_centerHorizontal="true"
+            >
+
+            <RelativeLayout
+                android:id="@+id/button_layout"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_centerHorizontal="true"
+                android:visibility="gone"
+                >
+                <TextView
+                    android:id="@+id/begin_textView"
+                    android:layout_width="150dp"
+                    android:layout_height="40dp"
+                    android:gravity="center"
+                    android:text="@string/begin"
+                    android:textColor="#ffffffff"
+                    android:textSize="15sp"
+                    android:background="@drawable/blue_button_bg"
+                    android:layout_alignParentLeft="true"
+                    />
+
+                <TextView
+                    android:id="@+id/stop_textView"
+                    android:layout_width="150dp"
+                    android:layout_height="40dp"
+                    android:gravity="center"
+                    android:layout_marginLeft="40dp"
+                    android:layout_alignParentRight="true"
+                    android:text="@string/stop"
+                    android:textColor="@color/blue_bg_color"
+                    android:textSize="15sp"
+                    android:background="@drawable/white_button_bg"
+                    />
+            </RelativeLayout>
+
+
+
+            <RelativeLayout
+                android:id="@+id/wakeup_layout"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_centerHorizontal="true"
+                >
+
+                <ImageView
+                    android:id="@+id/voice_imageView"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_centerVertical="true"
+                    android:layout_marginLeft="10dp"
+                    android:src="@drawable/voice"
+                    />
+
+                <TextView
+                    android:id="@+id/wakeup_textView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:gravity="center"
+                    android:layout_marginLeft="5dp"
+                    android:layout_toRightOf="@+id/voice_imageView"
+                    android:text="@string/wakeup_tip"
+                    android:textColor="@color/blue_bg_color"
+                    android:textSize="15sp"
+                    android:singleLine="true"
+                    />
+            </RelativeLayout>
+
+
+        </RelativeLayout>
+
+
+
+        <RelativeLayout
+            android:id="@+id/dialog_mode_layout"
+            android:layout_width="400dp"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/top_layout"
+            android:layout_centerHorizontal="true"
+            >
+
+            <LinearLayout
+                android:id="@+id/continuous_layout"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentLeft="true"
+                android:orientation="horizontal">
+                <ImageView
+                    android:id="@+id/continuous_imageView"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/selected_button_bg"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="@string/continuous_dialogue"
+                    android:textColor="@color/text_gray_color"/>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/once_layout"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_alignParentRight="true"
+                android:layout_marginRight="10dp">
+                <ImageView
+                    android:id="@+id/once_imageView"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/selected_button_bg"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="@string/once_dialogue"
+                    android:textColor="@color/text_gray_color"/>
+            </LinearLayout>
+
+        </RelativeLayout>
+
+    </RelativeLayout>
+
+
+
+
+    <RelativeLayout
+        android:id="@+id/content_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/navigation_bar_layout"
+        android:layout_above="@+id/bottom_bar_layout"
+            >
+
+        <ListView
+            android:id="@+id/chat_listView"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:divider="@null"
+            android:overScrollMode="never">
+
+
+        </ListView>
+
+        <RelativeLayout
+            android:id="@+id/listening_layout"
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:layout_centerInParent="true"
+            android:background="@drawable/listening_main_bg"
+            >
+
+            <LinearLayout
+                android:layout_width="150dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_centerInParent="true">
+                <ImageView
+                    android:id="@+id/listening_imageView"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:src="@drawable/listening_bg"
+                    android:layout_gravity="center_horizontal"
+                   />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="@string/listening"
+                    android:textColor="@color/text_gray_color"
+                    android:layout_gravity="center_horizontal"/>
+
+                <cn.inbot.speechdemo.view.SineWaveView
+                    android:id="@+id/sineWaveView"
+                    android:layout_width="80dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="center_horizontal"
+                    />
+            </LinearLayout>
+
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:id="@+id/requesting_layout"
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:layout_centerInParent="true"
+            android:background="@drawable/listening_main_bg"
+            android:visibility="gone"
+            >
+
+            <LinearLayout
+                android:layout_width="150dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_centerInParent="true">
+                <ImageView
+                    android:id="@+id/requesting_imageView"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:src="@drawable/waiting_icon"
+                    android:layout_gravity="center_horizontal"
+                    />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="@string/requesting"
+                    android:textColor="@color/text_gray_color"
+                    android:layout_gravity="center_horizontal"/>
+
+            </LinearLayout>
+
+        </RelativeLayout>
+
+    </RelativeLayout>
+
+</RelativeLayout>

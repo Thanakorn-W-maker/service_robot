@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">RobotNavigationDemo-Android</string>
+    <string name="navigation_hint">在导航去目标点之前，需要先新建地图，并在地图上创建目标点，然后才能执行导航操作</string>
+    <string name="target_name_hint">请输入目标点名称</string>
+    <string name="stop_navigation">停止导航</string>
+    <string name="navigate_to_target">导航去目标点</string>
+    <string name="navigation_started">已开始导航到目标点: %s</string>
+    <string name="navigation_stopped">已停止导航</string>
+    <string name="error_empty_target">请输入目标点名称</string>
+    <string name="error_no_indoor_map">没有地图可用</string>
+    <string name="error_get_default_map">获取默认地图信息失败</string>
+    <string name="error_invalid_target_name">请输入正确的目标点名称</string>
+    <string name="open_navigation_component">打开导航组件</string>
+</resources>

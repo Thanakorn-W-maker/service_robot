@@ -1,0 +1,5 @@
+cn.inbot.componentnavigation.domain
+cn.inbot.navigationlib
+cn.inbot.navigationlib.constants
+cn.inbot.navigationlib.event
+cn.inbot.navigationlib.util
