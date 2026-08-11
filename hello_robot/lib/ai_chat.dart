@@ -14,15 +14,24 @@ class OpenAIService {
   static const _prefKey = 'openai_api_key';
   static const _prefModel = 'openai_model';
 
-  String apiKey = '';
-  String model = 'gpt-5.5';
+  // Baked in at build time via `--dart-define-from-file=env.json`
+  // (generated from the repo-root .env — both files are gitignored).
+  static const _envKey = String.fromEnvironment('OPENAI_API_KEY');
+  static const _envModel =
+      String.fromEnvironment('OPENAI_MODEL', defaultValue: 'gpt-5.5');
+
+  String apiKey = _envKey;
+  String model = _envModel;
 
   bool get hasKey => apiKey.isNotEmpty;
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
-    apiKey = p.getString(_prefKey) ?? '';
-    model = p.getString(_prefModel) ?? 'gpt-4o-mini';
+    // A key saved in-app overrides the built-in one.
+    final saved = p.getString(_prefKey) ?? '';
+    apiKey = saved.isNotEmpty ? saved : _envKey;
+    final savedModel = p.getString(_prefModel) ?? '';
+    model = savedModel.isNotEmpty ? savedModel : _envModel;
   }
 
   Future<void> saveKey(String k) async {
@@ -32,7 +41,7 @@ class OpenAIService {
   }
 
   Future<void> saveModel(String m) async {
-    model = m.trim().isEmpty ? 'gpt-5.5' : m.trim();
+    model = m.trim().isEmpty ? _envModel : m.trim();
     final p = await SharedPreferences.getInstance();
     await p.setString(_prefModel, model);
   }

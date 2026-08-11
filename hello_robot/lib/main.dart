@@ -232,10 +232,10 @@ class _ConsoleState extends State<Console> with TickerProviderStateMixin {
   }
 
   // The chest screen faces OUT the front of the robot, so the operator stands
-  // facing the robot and sees mirrored directions. Flip forward/back + left/right
-  // centrally so button labels stay intuitive.
+  // facing the robot and sees mirrored directions. Left/right stays mirrored,
+  // but up/down maps straight through (verified on the real robot).
   void _drive(double linear, double angular) =>
-      RobotBridge.send('drive', {'linear': -linear, 'angular': -angular});
+      RobotBridge.send('drive', {'linear': linear, 'angular': -angular});
 
   void _move(double distance, double speed, String say) =>
       _cmd('moveDistance', {'distance': -distance, 'speed': speed}, say);
@@ -243,9 +243,10 @@ class _ConsoleState extends State<Console> with TickerProviderStateMixin {
   void _turn(double angleDeg, double speed, String say) =>
       _cmd('rotate', {'angle': -angleDeg, 'speed': speed}, say);
 
-  // The robot has a built-in dance (music + moves); trigger it via raw intent.
+  // The robot rejects the raw 'host.dance' intent, so use the SDK-driven
+  // choreography implemented natively in MainActivity (spin + step + music talk).
   void _dance() {
-    RobotBridge.send('raw', {'intent': 'host.dance', 'detail': '{}'});
+    RobotBridge.send('dance');
     _react('เต้นเลยจ้า! 💃🎵');
   }
 

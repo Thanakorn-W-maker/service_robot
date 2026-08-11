@@ -27,5 +27,10 @@ hello_robot/**/GeneratedPluginRegistrant.*
 .vscode/
 *.iws
 
+# ---- secrets ----
+.env
+**/.env
+hello_robot/env.json
+
 # ---- misc ----
 _wrx-output/
