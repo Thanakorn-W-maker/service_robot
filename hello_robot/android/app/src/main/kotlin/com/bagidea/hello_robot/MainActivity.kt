@@ -1,5 +1,6 @@
 package com.bagidea.hello_robot
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -12,8 +13,13 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
+import java.net.InetSocketAddress
+import java.net.NetworkInterface
+import java.net.Socket
 import java.util.Timer
 import java.util.TimerTask
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 
 import com.padbot.sdk.main.PadBotSDK
 import com.padbot.sdk.robot.base.OnRobotListener
@@ -52,6 +58,17 @@ class MainActivity : FlutterActivity() {
     private var driveTimer: Timer? = null
     private var probeTimer: Timer? = null
 
+    /** Last time we heard anything from the robot host. */
+    @Volatile private var lastEventAt = 0L
+
+    /** No host events for this long while "connected" → assume the robot rebooted. */
+    private val STALE_MS = 12_000L
+
+    /** Robot gRPC extension service port (fixed by the SDK). */
+    private val RPC_PORT = 50001
+    @Volatile private var scanning = false
+    private var lastRobotIp: String? = null
+
     private val sdk get() = PadBotSDK
     private val control get() = sdk.robotControlManager
     private val queryMgr get() = sdk.robotQueryManager
@@ -63,15 +80,31 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         installListeners()
+        lastRobotIp = prefs().getString("last_robot_ip", null)
         ensureStorageThenInit()
-        // Probe the robot until it answers, so we know when it is online.
+        // Connection watchdog — runs for the app's whole life:
+        //  * while offline: keep re-initing the SDK, run the direct-connect scan
+        //    (for the wired eth0 link mDNS can't reach), and probe until it answers
+        //  * while online: poll battery as a heartbeat; if the robot goes silent
+        //    (e.g. it rebooted), drop to offline and start reconnecting again.
         probeTimer = Timer()
         probeTimer!!.schedule(object : TimerTask() {
             override fun run() {
-                if (connected) { cancel(); return }
-                safe { sdk.init(application) } // (re)attempt init until the robot answers
-                safe { queryMgr.queryBattery() }
-                safe { queryMgr.querySerialNumber() }
+                if (!connected) {
+                    safe { sdk.init(application) } // (re)attempt init until the robot answers
+                    directConnect()               // wired fallback: connect straight to :50001
+                    safe { queryMgr.queryBattery() }
+                    safe { queryMgr.querySerialNumber() }
+                    return
+                }
+                safe { queryMgr.queryBattery() } // heartbeat; reply refreshes lastEventAt
+                if (System.currentTimeMillis() - lastEventAt > STALE_MS) {
+                    android.util.Log.w("RobotBridge", "robot went silent — reconnecting")
+                    connected = false
+                    inited = false // force a fresh SDK init cycle
+                    emit(mapOf("type" to "connection", "connected" to false))
+                    safe { sdk.init(application) }
+                }
             }
         }, 1500, 3000)
     }
@@ -107,6 +140,104 @@ class MainActivity : FlutterActivity() {
         if (inited) return
         try { sdk.init(application); inited = true }
         catch (t: Throwable) { android.util.Log.e("RobotBridge", "init failed", t) }
+    }
+
+    // ------------------------------------------------ direct (wired) connect
+    // The SDK finds the robot via mDNS, but Android only multicasts over the
+    // WiFi interface. When the robot head is reachable only over the wired eth0
+    // link (the usual case on this chassis), discovery never sees it. We instead
+    // scan the local subnets for its gRPC extension service (port 50001) and
+    // connect straight to it via the SDK's connectStub(ip, port), which is what
+    // discovery ultimately calls anyway. This also survives robot reboots and
+    // IP changes, since every offline cycle re-scans.
+    private fun prefs() = getSharedPreferences("robot", Context.MODE_PRIVATE)
+
+    private fun directConnect() {
+        if (connected || scanning) return
+        scanning = true
+        Thread {
+            try {
+                val (wired, other) = candidateHosts()
+                // Prefer the wired link (the robot's dedicated eth0 net). Only fall
+                // back to WiFi hosts if nothing on the wired side answers — this
+                // avoids latching onto unrelated LAN devices that also open :50001.
+                var targets = openHosts(wired, RPC_PORT, 200)
+                if (targets.isEmpty()) targets = openHosts(other, RPC_PORT, 200)
+                // Try the last robot we reached first, if it's still around.
+                lastRobotIp?.let { last ->
+                    if (targets.contains(last)) targets = listOf(last) + targets.filter { it != last }
+                }
+                for (ip in targets) {
+                    if (connected) break
+                    connectStub(ip) // ONE attempt — repeated calls reset the handshake
+                    // Wait undisturbed for the gRPC stream to come up. A battery
+                    // query succeeds only once the stub connects, which then pushes
+                    // an event → markConnected(). Don't re-issue connectStub here.
+                    for (i in 0 until 16) { // ~12s
+                        if (connected) break
+                        if (i >= 3) safe { queryMgr.queryBattery() }
+                        Thread.sleep(750)
+                    }
+                }
+            } catch (t: Throwable) {
+                android.util.Log.e("RobotBridge", "direct scan failed", t)
+            } finally {
+                scanning = false
+            }
+        }.start()
+    }
+
+    /** Call the SDK's internal direct-connect (not on the public interface). */
+    private fun connectStub(ip: String) {
+        safe {
+            val em = sdk.extensionManager
+            em.javaClass
+                .getMethod("connectStub", String::class.java, Int::class.javaPrimitiveType)
+                .invoke(em, ip, RPC_PORT)
+            lastRobotIp = ip
+            prefs().edit().putString("last_robot_ip", ip).apply()
+            android.util.Log.i("RobotBridge", "connectStub($ip:$RPC_PORT)")
+        }
+    }
+
+    private fun probe(ip: String, port: Int, timeoutMs: Int): Boolean = try {
+        Socket().use { it.connect(InetSocketAddress(ip, port), timeoutMs); true }
+    } catch (_: Throwable) { false }
+
+    /** Probe all hosts in parallel; return the reachable ones, priority order kept. */
+    private fun openHosts(hosts: List<String>, port: Int, timeoutMs: Int): List<String> {
+        if (hosts.isEmpty()) return emptyList()
+        val pool = Executors.newFixedThreadPool(48)
+        try {
+            val futures = hosts.map { ip ->
+                pool.submit(Callable { if (probe(ip, port, timeoutMs)) ip else null })
+            }
+            return futures.mapNotNull { runCatching { it.get() }.getOrNull() }
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+
+    // Local IPv4 /24 hosts, split into (wired eth/usb, everything else).
+    private fun candidateHosts(): Pair<List<String>, List<String>> {
+        val wired = ArrayList<String>()
+        val other = ArrayList<String>()
+        try {
+            for (nif in NetworkInterface.getNetworkInterfaces()) {
+                if (!nif.isUp || nif.isLoopback) continue
+                for (ia in nif.interfaceAddresses) {
+                    val host = ia.address?.hostAddress ?: continue
+                    if (host.contains(':')) continue // IPv4 only
+                    val parts = host.split('.')
+                    if (parts.size != 4) continue
+                    val prefix = "${parts[0]}.${parts[1]}.${parts[2]}"
+                    val self = parts[3].toIntOrNull()
+                    val bucket = if (nif.name.startsWith("eth") || nif.name.startsWith("usb")) wired else other
+                    for (h in 1..254) if (h != self) bucket.add("$prefix.$h")
+                }
+            }
+        } catch (_: Throwable) {}
+        return wired to other
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -247,12 +378,15 @@ class MainActivity : FlutterActivity() {
                         "model" to (runCatching { e.model?.name }.getOrNull() ?: "")))
                 }
                 override fun onTouchHead(e: ReceiveTouchHeadEvent) {
+                    markConnected()
                     emit(mapOf("type" to "touchHead"))
                 }
                 override fun onTouchBody(e: ReceiveTouchBodyEvent) {
+                    markConnected()
                     emit(mapOf("type" to "touchBody"))
                 }
                 override fun onMotionFinish(e: ReceiveMotionFinishEvent) {
+                    markConnected()
                     emit(mapOf("type" to "motionFinish"))
                 }
             })
@@ -292,6 +426,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun markConnected() {
+        lastEventAt = System.currentTimeMillis()
         if (!connected) {
             connected = true
             emit(mapOf("type" to "connection", "connected" to true))
